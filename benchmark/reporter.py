@@ -14,6 +14,10 @@ def _ok_fail(score: float, threshold: float = 0.3) -> str:
     return "FAIL"
 
 
+def _format_score(value: float | None, digits: int = 3) -> str:
+    return "N/A" if value is None else f"{value:.{digits}f}"
+
+
 def print_summary(results: dict) -> None:
     """Print a human-readable summary to console."""
     summary = results.get("summary", {})
@@ -29,18 +33,21 @@ def print_summary(results: dict) -> None:
 
     # Detection
     det = summary.get("detection", {})
-    print("\n  ── DETECTION ──")
+    print("\n  ── DETECTION (micro) ──")
     print(f"  {'Label':<12} {'Precision':>10} {'Recall':>10} {'F1':>10}")
     print(f"  {'-'*12} {'-'*10} {'-'*10} {'-'*10}")
     for label in ("text", "liding", "oracle", "picture", "overall"):
         d = det.get(label, {})
-        print(f"  {label:<12} {d.get('mean_precision', 0):>10.3f} {d.get('mean_recall', 0):>10.3f} {d.get('mean_f1', 0):>10.3f}")
+        precision, recall, f1 = (_format_score(d.get(f"micro_{metric}"))
+                                 for metric in ("precision", "recall", "f1"))
+        print(f"  {label:<12} {precision:>10} {recall:>10} {f1:>10}  GT={d.get('num_gt', 0)}")
 
     # Recognition
     rec = summary.get("recognition", {})
     print("\n  ── RECOGNITION (error rate, lower is better) ──")
     for label, info in rec.items():
-        print(f"  {label:<12} mean_error: {info.get('mean_error_rate', 0):.4f}")
+        error = _format_score(info["mean_error_rate"], digits=4)
+        print(f"  {label:<12} {error:>10}  scored {info['num_scored_regions']}/{info['num_reference_regions']}")
 
     # Classification
     print(f"\n  ── CLASSIFICATION ──")
@@ -89,7 +96,7 @@ def compare_models(
         liding_err = rec.get("liding", {}).get("mean_error_rate", 0)
         composite = s.get("mean_composite", 0)
 
-        print(f"  {name:<20} {det_f1:>8.3f} {cls_acc:>8.3f} {text_err:>8.4f} {liding_err:>8.4f} {composite:>10.4f}")
+        print(f"  {name:<20} {det_f1:>8.3f} {cls_acc:>8.3f} {_format_score(text_err, 4):>8} {_format_score(liding_err, 4):>8} {composite:>10.4f}")
 
         rows.append({
             "model": name,

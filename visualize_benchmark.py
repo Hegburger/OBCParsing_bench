@@ -454,7 +454,7 @@ function showTooltip(x, y, item) {
     let header = '';
 
     if (item.type === 'matched') {
-        let method = item.match_method === 'iou' ? 'IoU match' : 'Containment match';
+        let method = ({iou: 'IoU match', containment: 'Containment match', center_distance: 'Center-distance match'})[item.match_method] || 'Match';
         header = `Matched · ${method}`;
         lines.push(`Selected: ${item.hitOn === 'pred' ? 'prediction' : 'ground truth'}`);
         lines.push(`Pred: ${item.pred_label}  →  GT: ${item.gt_label}`);
@@ -505,7 +505,7 @@ function updateDetail() {
 
     // Type + match info
     if (s.type === 'matched') {
-        let method = s.match_method === 'iou' ? 'IoU match' : 'Containment match';
+        let method = ({iou: 'IoU match', containment: 'Containment match', center_distance: 'Center-distance match'})[s.match_method] || 'Match';
         let cls = s.match_method === 'iou' ? 'match-iou' : 'match-contain';
         html += `<tr><td class="key">Type</td><td class="val"><span class="corner-badge" style="background:${s.match_method==='iou'?'#1a3a5c':'#3d2e0a'};color:${s.match_method==='iou'?'#58a6ff':'#d2991d'}">${method}</span> <span style="font-size:11px;color:var(--text-dim)">Selected:${s.hitOn==='pred'?'Pred':'GT'}</span></td></tr>`;
         html += `<tr><td class="key">Match score</td><td class="val">${s.match_score?.toFixed(4)}</td></tr>`;

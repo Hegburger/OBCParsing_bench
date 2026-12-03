@@ -1,7 +1,6 @@
 """Load ground-truth annotations from JSON files produced by process.py."""
 
 import json
-import os
 import re
 from pathlib import Path
 
@@ -33,13 +32,12 @@ def _get_image_size(image_path: Path) -> tuple[int, int]:
         header = f.read(32)
     suffix = image_path.suffix.lower()
 
-    if suffix in (".png"):
+    if suffix == ".png":
         # PNG: IHDR chunk at byte 16
         w, h = struct.unpack(">II", header[16:24])
         return w, h
     elif suffix in (".jpg", ".jpeg"):
         # JPEG: scan for SOF marker
-        fsize = image_path.stat().st_size
         with open(image_path, "rb") as f:
             data = f.read()
         i = 2
@@ -70,14 +68,14 @@ def _scale_points(points: list, img_w: int, img_h: int) -> list:
     return [[p[0] / 100.0 * img_w, p[1] / 100.0 * img_h] for p in points]
 
 
-def load_gt_file(gt_path: str | Path) -> ImageAnnotation:
+def load_gt_file(gt_path: str | Path, coordinates: str = "auto") -> ImageAnnotation:
     """Load a single GT JSON file and return an ImageAnnotation.
 
     Expects JSON format from process.py: a list of dicts, each with
     "transcription", "points" (4 corners), and "label".
 
-    Coordinates may be either absolute pixels or percentage (0-100);
-    percentage coordinates are automatically scaled to pixel space.
+    Choose pixels, percent, or the legacy automatic heuristic. Percentage
+    coordinates are converted into page pixels using the source image.
     """
     gt_path = Path(gt_path)
 
@@ -98,8 +96,17 @@ def load_gt_file(gt_path: str | Path) -> ImageAnnotation:
     # Determine image dimensions and coordinate space
     img_w, img_h = 0, 0
     all_points = [item.get("points", []) for item in raw if len(item.get("points", [])) == 4]
-    if _is_percentage_coords(all_points) and image_path:
+    if coordinates not in {"auto", "pixels", "percent"}:
+        raise ValueError(f"Unknown coordinate mode: {coordinates}")
+    use_percent = coordinates == "percent" or (
+        coordinates == "auto" and image_path and _is_percentage_coords(all_points)
+    )
+    if use_percent:
+        if not image_path:
+            raise ValueError(f"Source image required to scale {gt_path.name}")
         img_w, img_h = _get_image_size(image_path)
+        if img_w <= 0 or img_h <= 0:
+            raise ValueError(f"Could not read image size: {image_path}")
 
     regions = []
     for item in raw:
@@ -132,17 +139,26 @@ def load_gt_file(gt_path: str | Path) -> ImageAnnotation:
     )
 
 
-def load_gt_directory(gt_dir: str | Path) -> list[ImageAnnotation]:
+def load_gt_directory(
+    gt_dir: str | Path, coordinates: str = "auto", strict: bool = False,
+) -> list[ImageAnnotation]:
     """Load all GT JSON files from a directory."""
     gt_dir = Path(gt_dir)
     annotations = []
+    units_path = gt_dir / "coordinate_units.json"
+    units = {}
+    if coordinates == "auto" and units_path.is_file():
+        units = json.loads(units_path.read_text(encoding="utf-8"))
 
     for fname in sorted(gt_dir.glob("*_gt.json")):
         try:
-            ann = load_gt_file(fname)
-            if ann.regions:
+            mode = units.get(fname.name, coordinates)
+            ann = load_gt_file(fname, coordinates=mode)
+            if ann.regions or strict:
                 annotations.append(ann)
-        except Exception as e:
+        except (OSError, ValueError, TypeError, KeyError) as e:
+            if strict:
+                raise ValueError(f"Invalid annotation file {fname}: {e}") from e
             print(f"Warning: failed to load {fname}: {e}")
 
     return annotations

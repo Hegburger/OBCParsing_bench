@@ -26,7 +26,7 @@ Open `runs/paddleocr-vl.html` in a browser to inspect region boxes, matches, cov
 | `oracle` | An oracle bone glyph image | Detection only |
 | `picture` | A figure or illustration | Detection only |
 
-All four labels contribute to detection metrics. The report also includes label accuracy on matched regions and a weighted composite score. See the [evaluation protocol](docs/evaluation.md) for matching, aggregation, input formats, and limits.
+All four labels contribute to detection metrics. Reports include micro precision, recall, and F1, along with recognition coverage, matched-region label accuracy, and the legacy composite score. See the [evaluation protocol](docs/evaluation.md) for matching, aggregation, input formats, and limits.
 
 ## Repository layout
 

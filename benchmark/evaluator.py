@@ -4,10 +4,11 @@ Orchestrates matching, metric computation, and result aggregation for
 a single image or a full dataset.
 """
 
-from benchmark.config import EvalConfig, TEXTUAL_LABELS
+from dataclasses import asdict
+
+from benchmark.config import EvalConfig, LABEL_TYPES, TEXTUAL_LABELS
 from benchmark.matcher import match_regions, intersection_area
 from benchmark.metrics import (
-    char_error_rate,
     liding_score,
     substring_cer,
     substring_cer_with_window,
@@ -68,9 +69,12 @@ def evaluate_image(
             if iou >= config.iou_threshold:
                 method = "iou"
                 method_score = iou
-            else:
+            elif max(g_in_p, p_in_g) >= config.containment_threshold:
                 method = "containment"
                 method_score = max(g_in_p, p_in_g)
+            else:
+                method = "center_distance"
+                method_score = match_score
 
             debug_pairs.append({
                 "type": "matched",
@@ -89,7 +93,7 @@ def evaluate_image(
     # ── Detection metrics ──
     detection = {}
     detection_f1 = {}
-    for label in ("text", "liding", "oracle", "picture"):
+    for label in LABEL_TYPES:
         pinfo = per_label.get(label, {"num_pred": 0, "num_gt": 0, "matches": []})
         dm = detection_metrics(
             num_pred=pinfo["num_pred"],
@@ -234,8 +238,13 @@ def evaluate_image(
                 "rec_score": round(score, 4) if isinstance(score, (int, float)) else score,
             })
 
-    # Merge coverage scores into recognition — all GT text regions should
-    # have their OCR evaluated, even those that failed bbox matching.
+    # Report the number of eligible transcriptions separately from scored pairs.
+    for label in TEXTUAL_LABELS:
+        recognition[label]["num_reference_regions"] = sum(
+            region.label == label and bool(region.transcription.strip()) for region in gt.regions
+        )
+
+    # Add scores for regions evaluated through the coverage fallback.
     for label in TEXTUAL_LABELS:
         cr = coverage_rec[label]["scores"]
         if cr:
@@ -328,27 +337,22 @@ def evaluate_dataset(
         per_image[image_id] = evaluate_image(pred, gt, config)
 
     # ── Aggregate summary ──
-    summary = _aggregate(per_image, config)
+    summary = _aggregate(per_image)
     summary["num_images"] = len(ground_truths)
     summary["num_evaluated"] = len([r for r in per_image.values() if "error" not in r])
 
     return {
         "per_image": per_image,
         "summary": summary,
-        "config": {
-            "iou_threshold": config.iou_threshold,
-            "liding_use_tree_edit": config.liding_use_tree_edit,
-        },
+        "config": {**asdict(config), "ids_operators": sorted(config.ids_operators)},
     }
 
 
-def _aggregate(per_image: dict, config: EvalConfig) -> dict:
+def _aggregate(per_image: dict) -> dict:
     """Aggregate per-image results into a summary."""
     valid = [r for r in per_image.values() if "error" not in r]
     if not valid:
         return {}
-
-    n = len(valid)
 
     def _mean(key_path: str) -> float:
         vals = []
@@ -362,8 +366,17 @@ def _aggregate(per_image: dict, config: EvalConfig) -> dict:
 
     # Detection averages
     det_summary = {}
-    for label in ("text", "liding", "oracle", "picture", "overall"):
+    for label in (*LABEL_TYPES, "overall"):
+        counts = {
+            key: sum(page["detection"][label][key] for page in valid)
+            for key in ("num_pred", "num_gt", "num_matched")
+        }
+        micro = detection_metrics(**counts)
         det_summary[label] = {
+            "micro_precision": micro["precision"] if counts["num_pred"] else None,
+            "micro_recall": micro["recall"] if counts["num_gt"] else None,
+            "micro_f1": micro["f1"] if counts["num_pred"] or counts["num_gt"] else None,
+            **counts,
             "mean_precision": _mean(f"detection.{label}.precision"),
             "mean_recall": _mean(f"detection.{label}.recall"),
             "mean_f1": _mean(f"detection.{label}.f1"),
@@ -372,14 +385,16 @@ def _aggregate(per_image: dict, config: EvalConfig) -> dict:
     # Recognition averages
     rec_summary = {}
     for label in TEXTUAL_LABELS:
-        rec_scores = []
-        for r in valid:
-            rec = r.get("recognition", {}).get(label, {})
-            mean_val = rec.get("mean", 0.0)
-            if rec.get("num_pairs", 0) > 0:
-                rec_scores.append(mean_val)
+        per_page = [page["recognition"][label] for page in valid]
+        rec_scores = [entry["mean"] for entry in per_page if entry["num_pairs"]]
+        scored = sum(entry["num_pairs"] for entry in per_page)
+        support = sum(entry["num_reference_regions"] for entry in per_page)
         rec_summary[label] = {
-            "mean_error_rate": sum(rec_scores) / len(rec_scores) if rec_scores else 0.0,
+            "mean_error_rate": sum(rec_scores) / len(rec_scores) if rec_scores else None,
+            "num_pages_with_scores": len(rec_scores),
+            "num_scored_regions": scored,
+            "num_reference_regions": support,
+            "coverage": scored / support if support else None,
         }
 
     # Classification
