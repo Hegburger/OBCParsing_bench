@@ -2,7 +2,7 @@
 
 Usage:
     python run_benchmark.py --model-dir data/prediction/paddleV1.5 --model paddle_ocr_vl --debug
-    python run_benchmark.py                          # evaluate all GT with all adapters
+    python run_benchmark.py                          # run a synthetic example
     python run_benchmark.py --gt-dir data/GT         # specify GT directory
     python run_benchmark.py --output results.json    # specify output file
     python run_benchmark.py --iou 0.6                # customize IOU threshold
@@ -209,12 +209,12 @@ def main():
     if args.output:
         output_path = script_dir / args.output
     else:
-        output_path = script_dir / "benchmark_results.json"
+        output_path = script_dir / "runs" / "benchmark_results.json"
 
     # Save all model results
     all_results = {
         "models": {},
-        "gt_dir": str(gt_dir),
+        "gt_dir": args.gt_dir,
         "config": {
             "iou_threshold": config.iou_threshold,
             "liding_use_tree_edit": config.liding_use_tree_edit,
@@ -223,6 +223,7 @@ def main():
     for name, r in model_results.items():
         all_results["models"][name] = r
 
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     save_json_report(all_results, output_path)
     print(f"\nFull results saved to {output_path}")
 
