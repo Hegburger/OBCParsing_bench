@@ -3,7 +3,7 @@
 
 Usage:
     # Generate debug results first:
-    python run_benchmark.py --model-dir data/prediction/paddleV1.5 --model paddle_ocr_vl --debug --output debug_results.json
+    python run_benchmark.py --model-dir data/prediction/paddleV1.5 --model paddle_ocr_vl --debug --output runs/debug_results.json
 
     # Then visualize:
     python visualize_benchmark.py
@@ -19,11 +19,11 @@ import sys
 from pathlib import Path
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>甲骨文文档解析 — Benchmark 可视化</title>
+<title>OBCParsing Bench | Results Viewer</title>
 <style>
 :root {
     --bg: #0d1117;
@@ -105,72 +105,72 @@ canvas{position:absolute;top:0;left:0}
 <div id="sidebar">
 
     <section>
-        <h2>甲骨文文档解析评测</h2>
+        <h2>OBCParsing Bench</h2>
         <select id="image-select"></select>
     </section>
 
     <section>
-        <h3>评测摘要</h3>
+        <h3>Page Summary</h3>
         <div id="stats"></div>
     </section>
 
     <section>
-        <h3>图层控制</h3>
+        <h3>Layers</h3>
 
         <div class="layer-group">
-            <h4>全局</h4>
+            <h4>Regions</h4>
             <div class="layer-row">
                 <label class="layer-btn active" id="lbl-show-pred"><span class="dot" style="background:#58a6ff"></span> Predictions</label>
-                <label class="layer-btn active" id="lbl-show-gt"><span class="dot" style="background:#3fb950"></span> GT 标注</label>
+                <label class="layer-btn active" id="lbl-show-gt"><span class="dot" style="background:#3fb950"></span> Ground truth</label>
             </div>
         </div>
 
         <div class="layer-group">
-            <h4>匹配关系</h4>
+            <h4>Matches</h4>
             <div class="layer-row">
-                <label class="layer-btn active" id="lbl-show-matched"><span class="dot" style="background:#3fb950"></span> 已匹配 (IOU / 包含)</label>
-                <label class="layer-btn active" id="lbl-show-coverage"><span class="dot" style="background:#a371f7"></span> 覆盖识别</label>
-                <label class="layer-btn active" id="lbl-show-lines"><span class="dot" style="background:#8b949e"></span> 匹配连线</label>
+                <label class="layer-btn active" id="lbl-show-matched"><span class="dot" style="background:#3fb950"></span> Matched (IoU or containment)</label>
+                <label class="layer-btn active" id="lbl-show-coverage"><span class="dot" style="background:#a371f7"></span> Recognition coverage</label>
+                <label class="layer-btn active" id="lbl-show-lines"><span class="dot" style="background:#8b949e"></span> Match lines</label>
             </div>
         </div>
 
         <div class="layer-group">
-            <h4>未匹配</h4>
+            <h4>Unmatched</h4>
             <div class="layer-row">
-                <label class="layer-btn active" id="lbl-show-umpred"><span class="dot" style="background:#f85149"></span> 未匹配 Pred</label>
-                <label class="layer-btn active" id="lbl-show-umgt"><span class="dot" style="background:#d2991d"></span> 未匹配 GT</label>
+                <label class="layer-btn active" id="lbl-show-umpred"><span class="dot" style="background:#f85149"></span> Unmatched predictions</label>
+                <label class="layer-btn active" id="lbl-show-umgt"><span class="dot" style="background:#d2991d"></span> Unmatched ground truth</label>
             </div>
         </div>
 
         <div class="layer-group">
-            <h4>标注</h4>
+            <h4>Labels</h4>
             <div class="layer-row">
-                <label class="layer-btn active" id="lbl-show-labels"><span class="dot" style="background:#c9d1d9"></span> 文字标签</label>
+                <label class="layer-btn active" id="lbl-show-labels"><span class="dot" style="background:#c9d1d9"></span> Region labels</label>
             </div>
         </div>
     </section>
 
     <section>
-        <h3>颜色图例</h3>
+        <h3>Legend</h3>
         <table class="legend-table">
-        <tr><td><span class="swatch" style="background:rgba(88,166,255,0.2);border:2px solid #58a6ff;border-radius:2px"></span></td><td><b>Pred 框</b> (蓝色系)</td><td>模型预测区域</td></tr>
-        <tr><td><span class="swatch" style="background:rgba(63,185,80,0.2);border:2px solid #3fb950"></span></td><td><b>GT 框</b> (绿色系)</td><td>真实标注区域</td></tr>
-        <tr><td style="padding-top:6px" colspan="3"><b>框线样式 = 匹配状态</b></td></tr>
-        <tr><td><span class="swatch" style="border:2px solid #3fb950;background:transparent"></span></td><td>实线框</td><td>已匹配 (IOU / 包含关系)</td></tr>
-        <tr><td><span class="swatch" style="border:2px dashed #a371f7;background:transparent"></span></td><td>虚线框</td><td>覆盖识别 (未匹配但覆盖 GT)</td></tr>
-        <tr><td><span class="swatch" style="border:1.5px dashed #f85149;background:transparent"></span></td><td>点线框</td><td>未匹配 (孤立区域)</td></tr>
-        <tr><td style="padding-top:6px" colspan="3"><b>连线颜色 = 匹配方式</b></td></tr>
-        <tr><td><span class="swatch" style="background:#2196f3"></span></td><td>蓝色连线</td><td>IOU 直接匹配</td></tr>
-        <tr><td><span class="swatch" style="background:#d2991d"></span></td><td>琥珀连线</td><td>包含关系匹配</td></tr>
-        <tr><td><span class="swatch" style="background:#a371f7"></span></td><td>紫色连线</td><td>覆盖识别</td></tr>
-        <tr><td style="padding-top:6px" colspan="3"><b>选中 = 青蓝色角标 + 发光</b></td></tr>
-        <tr><td><span class="swatch" style="background:#39d2c0"></span></td><td>角标 / 脉冲</td><td>当前点击选中的区域</td></tr>
+        <tr><td><span class="swatch" style="background:rgba(88,166,255,0.2);border:2px solid #58a6ff;border-radius:2px"></span></td><td><b>Prediction boxes</b></td><td>Predicted regions</td></tr>
+        <tr><td><span class="swatch" style="background:rgba(63,185,80,0.2);border:2px solid #3fb950"></span></td><td><b>Ground-truth boxes</b></td><td>Annotated regions</td></tr>
+        <tr><td style="padding-top:6px" colspan="3"><b>Box styles</b></td></tr>
+        <tr><td><span class="swatch" style="border:2px solid #3fb950;background:transparent"></span></td><td>Solid</td><td>Matched (IoU or containment)</td></tr>
+        <tr><td><span class="swatch" style="border:2px dashed #a371f7;background:transparent"></span></td><td>Dashed</td><td>Recognition coverage (unmatched GT covered by a prediction)</td></tr>
+        <tr><td><span class="swatch" style="border:1.5px dashed #f85149;background:transparent"></span></td><td>Dotted</td><td>Unmatched</td></tr>
+        <tr><td style="padding-top:6px" colspan="3"><b>Match line colors</b></td></tr>
+        <tr><td><span class="swatch" style="background:#2196f3"></span></td><td>Blue</td><td>IoU match</td></tr>
+        <tr><td><span class="swatch" style="background:#d2991d"></span></td><td>Amber</td><td>Containment match</td></tr>
+        <tr><td><span class="swatch" style="background:#a371f7"></span></td><td>Purple</td><td>Recognition coverage</td></tr>
+        <tr><td style="padding-top:6px" colspan="3"><b>Selection</b></td></tr>
+        <tr><td><span class="swatch" style="background:#39d2c0"></span></td><td>Teal corners</td><td>Selected region</td></tr>
         </table>
     </section>
 
     <section>
-        <h3>选中区域详情</h3>
-        <div id="detail-panel"><i style="color:var(--text-dim)">← 点击画布上的框查看详情</i></div>
+        <h3>Region Details</h3>
+        <div id="detail-panel"><i style="color:var(--text-dim)">Select a box to view its details.</i></div>
     </section>
 
 </div>
@@ -178,7 +178,7 @@ canvas{position:absolute;top:0;left:0}
 <!-- ═══════════ CANVAS ═══════════ -->
 <div id="main-canvas">
     <canvas id="canvas"></canvas>
-    <div id="status-bar">滚轮缩放 | 拖拽平移 | 点击框选 | 悬停预览</div>
+    <div id="status-bar">Scroll to zoom | Drag to pan | Click to select | Hover to preview</div>
 </div>
 <div id="tooltip"></div>
 
@@ -454,35 +454,35 @@ function showTooltip(x, y, item) {
     let header = '';
 
     if (item.type === 'matched') {
-        let method = item.match_method === 'iou' ? 'IOU匹配' : '包含关系匹配';
-        header = `已匹配 · ${method}`;
-        lines.push(`命中: ${item.hitOn === 'pred' ? 'Pred框' : 'GT框'}`);
+        let method = ({iou: 'IoU match', containment: 'Containment match', center_distance: 'Center-distance match'})[item.match_method] || 'Match';
+        header = `Matched · ${method}`;
+        lines.push(`Selected: ${item.hitOn === 'pred' ? 'prediction' : 'ground truth'}`);
         lines.push(`Pred: ${item.pred_label}  →  GT: ${item.gt_label}`);
-        lines.push(`匹配分: ${item.match_score?.toFixed(4)}`);
+        lines.push(`Match score: ${item.match_score?.toFixed(4)}`);
         if (item.rec_score !== undefined && item.rec_score !== null) {
             let rs = typeof item.rec_score === 'object'
                 ? `strNED=${item.rec_score.string_ned} comb=${item.rec_score.combined}`
                 : item.rec_score;
-            lines.push(`识别错误率: ${rs}`);
+            lines.push(`Recognition error: ${rs}`);
         }
     } else if (item.type === 'coverage') {
-        header = '覆盖识别';
-        lines.push(`命中: ${item.hitOn === 'pred' ? 'Pred框' : 'GT框'}`);
-        lines.push(`覆盖率: ${item.coverage?.toFixed(3)}`);
+        header = 'Recognition coverage';
+        lines.push(`Selected: ${item.hitOn === 'pred' ? 'prediction' : 'ground truth'}`);
+        lines.push(`Coverage: ${item.coverage?.toFixed(3)}`);
         lines.push(`Pred: ${item.pred_label}  →  GT: ${item.gt_label}`);
         if (item.rec_score !== undefined && item.rec_score !== null) {
-            lines.push(`识别错误率: ${item.rec_score}`);
+            lines.push(`Recognition error: ${item.rec_score}`);
         }
         if (item.best_window) {
-            lines.push(`--- 最佳滑动窗口 ---`);
+            lines.push(`--- Best matching substring ---`);
             lines.push(truncateText(item.best_window, 60));
         }
     } else if (item.type === 'unmatched_pred') {
-        header = '未匹配 Prediction';
-        lines.push(`标签: ${item.label}`);
+        header = 'Unmatched prediction';
+        lines.push(`Label: ${item.label}`);
     } else if (item.type === 'unmatched_gt') {
-        header = '未匹配 GT';
-        lines.push(`标签: ${item.label}`);
+        header = 'Unmatched ground truth';
+        lines.push(`Label: ${item.label}`);
     }
 
     tooltip.innerHTML = `<div class="tt-header">${header}</div>${lines.join('<br>')}`;
@@ -497,7 +497,7 @@ function showTooltip(x, y, item) {
 // ── Detail panel ──
 function updateDetail() {
     if (!selectedBox) {
-        detailPanel.innerHTML = '<i style="color:var(--text-dim)">← 点击画布上的框查看详情<br><br>提示: 再次点击同一框取消选中<br>按 Esc 也可取消</i>';
+        detailPanel.innerHTML = '<i style="color:var(--text-dim)">Select a box to view its details.<br><br>Click again to clear the selection.<br>Esc also clears the selection.</i>';
         return;
     }
     let s = selectedBox;
@@ -505,17 +505,17 @@ function updateDetail() {
 
     // Type + match info
     if (s.type === 'matched') {
-        let method = s.match_method === 'iou' ? 'IOU 直接匹配' : '包含关系匹配';
+        let method = ({iou: 'IoU match', containment: 'Containment match', center_distance: 'Center-distance match'})[s.match_method] || 'Match';
         let cls = s.match_method === 'iou' ? 'match-iou' : 'match-contain';
-        html += `<tr><td class="key">类型</td><td class="val"><span class="corner-badge" style="background:${s.match_method==='iou'?'#1a3a5c':'#3d2e0a'};color:${s.match_method==='iou'?'#58a6ff':'#d2991d'}">${method}</span> <span style="font-size:11px;color:var(--text-dim)">命中:${s.hitOn==='pred'?'Pred':'GT'}</span></td></tr>`;
-        html += `<tr><td class="key">匹配分数</td><td class="val">${s.match_score?.toFixed(4)}</td></tr>`;
+        html += `<tr><td class="key">Type</td><td class="val"><span class="corner-badge" style="background:${s.match_method==='iou'?'#1a3a5c':'#3d2e0a'};color:${s.match_method==='iou'?'#58a6ff':'#d2991d'}">${method}</span> <span style="font-size:11px;color:var(--text-dim)">Selected:${s.hitOn==='pred'?'Pred':'GT'}</span></td></tr>`;
+        html += `<tr><td class="key">Match score</td><td class="val">${s.match_score?.toFixed(4)}</td></tr>`;
     } else if (s.type === 'coverage') {
-        html += `<tr><td class="key">类型</td><td class="val"><span class="corner-badge" style="background:#2a1a3c;color:#a371f7">覆盖识别</span> <span style="font-size:11px;color:var(--text-dim)">命中:${s.hitOn==='pred'?'Pred':'GT'}</span></td></tr>`;
-        html += `<tr><td class="key">覆盖率</td><td class="val match-cover">${s.coverage?.toFixed(4)}</td></tr>`;
+        html += `<tr><td class="key">Type</td><td class="val"><span class="corner-badge" style="background:#2a1a3c;color:#a371f7">Recognition coverage</span> <span style="font-size:11px;color:var(--text-dim)">Selected:${s.hitOn==='pred'?'Pred':'GT'}</span></td></tr>`;
+        html += `<tr><td class="key">Coverage</td><td class="val match-cover">${s.coverage?.toFixed(4)}</td></tr>`;
     } else if (s.type === 'unmatched_pred') {
-        html += `<tr><td class="key">类型</td><td class="val"><span class="corner-badge" style="background:#3d1a1a;color:#f85149">未匹配 Pred</span></td></tr>`;
+        html += `<tr><td class="key">Type</td><td class="val"><span class="corner-badge" style="background:#3d1a1a;color:#f85149">Unmatched predictions</span></td></tr>`;
     } else if (s.type === 'unmatched_gt') {
-        html += `<tr><td class="key">类型</td><td class="val"><span class="corner-badge" style="background:#3d2e0a;color:#d2991d">未匹配 GT</span></td></tr>`;
+        html += `<tr><td class="key">Type</td><td class="val"><span class="corner-badge" style="background:#3d2e0a;color:#d2991d">Unmatched ground truth</span></td></tr>`;
     }
 
     // Labels
@@ -524,25 +524,25 @@ function updateDetail() {
     if (predLabel || gtLabel) {
         let labelMatch = predLabel === gtLabel;
         if (predLabel) {
-            html += `<tr><td class="key">Pred 标签</td><td class="val">${predLabel}</td></tr>`;
+            html += `<tr><td class="key">Prediction label</td><td class="val">${predLabel}</td></tr>`;
         }
         if (gtLabel) {
             let cls = (s.type === 'matched' || s.type === 'coverage') ? (labelMatch ? 'pass' : 'fail') : '';
-            html += `<tr><td class="key">GT 标签</td><td class="val ${cls}">${gtLabel}${!labelMatch && cls ? ' ✗ 不匹配' : ''}</td></tr>`;
+            html += `<tr><td class="key">Ground-truth label</td><td class="val ${cls}">${gtLabel}${!labelMatch && cls ? ' ✗ mismatch' : ''}</td></tr>`;
         }
     }
 
     // Bboxes
     if (s.pred_bbox) {
         let bb = s.pred_bbox.map(v => Math.round(v));
-        html += `<tr><td class="key">Pred 坐标</td><td class="val">[${bb.join(', ')}]  ${bb[2]-bb[0]}×${bb[3]-bb[1]}px</td></tr>`;
+        html += `<tr><td class="key">Prediction box</td><td class="val">[${bb.join(', ')}]  ${bb[2]-bb[0]}×${bb[3]-bb[1]}px</td></tr>`;
     }
     if (s.gt_bbox) {
         let bb = s.gt_bbox.map(v => Math.round(v));
-        html += `<tr><td class="key">GT 坐标</td><td class="val">[${bb.join(', ')}]  ${bb[2]-bb[0]}×${bb[3]-bb[1]}px</td></tr>`;
+        html += `<tr><td class="key">Ground-truth box</td><td class="val">[${bb.join(', ')}]  ${bb[2]-bb[0]}×${bb[3]-bb[1]}px</td></tr>`;
     } else if (s.bbox) {
         let bb = s.bbox.map(v => Math.round(v));
-        html += `<tr><td class="key">坐标</td><td class="val">[${bb.join(', ')}]  ${bb[2]-bb[0]}×${bb[3]-bb[1]}px</td></tr>`;
+        html += `<tr><td class="key">Box</td><td class="val">[${bb.join(', ')}]  ${bb[2]-bb[0]}×${bb[3]-bb[1]}px</td></tr>`;
     }
 
     // Recognition score
@@ -550,25 +550,25 @@ function updateDetail() {
         let rs = s.rec_score;
         let rsStr, rsClass;
         if (typeof rs === 'object') {
-            rsStr = `字符串NED=${rs.string_ned?.toFixed(4)}  `;
-            if (rs.tree_ted !== null && rs.tree_ted !== undefined) rsStr += `树编辑=${rs.tree_ted.toFixed(4)}  `;
-            rsStr += `综合=${rs.combined?.toFixed(4)}`;
+            rsStr = `String NED=${rs.string_ned?.toFixed(4)}  `;
+            if (rs.tree_ted !== null && rs.tree_ted !== undefined) rsStr += `Tree edit=${rs.tree_ted.toFixed(4)}  `;
+            rsStr += `Combined=${rs.combined?.toFixed(4)}`;
             rsClass = rs.combined < 0.1 ? 'pass' : (rs.combined > 0.5 ? 'fail' : '');
         } else {
             rsStr = `${rs}`;
             rsClass = rs < 0.1 ? 'pass' : (rs > 0.5 ? 'fail' : '');
         }
-        html += `<tr><td class="key">识别错误率</td><td class="val ${rsClass}">${rsStr} <span style="font-size:10px;color:var(--text-dim)">(0=完美, 越低越好)</span></td></tr>`;
+        html += `<tr><td class="key">Recognition error</td><td class="val ${rsClass}">${rsStr} <span style="font-size:10px;color:var(--text-dim)">(Lower is better)</span></td></tr>`;
     }
 
     // Best sliding window (coverage pairs only)
     if (s.type === 'coverage' && s.best_window) {
-        html += `<tr><td class="key">最佳滑动窗口</td><td class="val" style="font-size:11px;background:rgba(156,39,176,0.12);padding:6px;border-radius:3px">${escapeHtml(s.best_window)}</td></tr>`;
+        html += `<tr><td class="key">Best matching substring</td><td class="val" style="font-size:11px;background:rgba(156,39,176,0.12);padding:6px;border-radius:3px">${escapeHtml(s.best_window)}</td></tr>`;
         // Show brief diff: GT chars vs window length
         if (s.gt_text && s.gt_text !== s.best_window) {
             let gtLen = s.gt_text.length;
             let winLen = s.best_window.length;
-            html += `<tr><td class="key"></td><td class="val" style="font-size:10px;color:var(--text-dim)">窗口长度: ${winLen} / GT长度: ${gtLen}</td></tr>`;
+            html += `<tr><td class="key"></td><td class="val" style="font-size:10px;color:var(--text-dim)">Substring length: ${winLen} / Ground-truth length: ${gtLen}</td></tr>`;
         }
     }
 
@@ -578,15 +578,15 @@ function updateDetail() {
         let extraInfo = '';
         if (s.type === 'coverage' && s.pred_text.length > 200) {
             displayText = s.pred_text.substring(0, 200) + '…';
-            extraInfo = ` <span style="font-size:10px;color:var(--text-dim)">(共${s.pred_text.length}字, 显示前200)</span>`;
+            extraInfo = ` <span style="font-size:10px;color:var(--text-dim)">(${s.pred_text.length} characters, first 200 shown)</span>`;
         }
-        html += `<tr><td class="key">Pred 文本</td><td class="val" style="font-size:11px;max-height:120px;overflow-y:auto">${escapeHtml(displayText)}${extraInfo}</td></tr>`;
+        html += `<tr><td class="key">Predicted text</td><td class="val" style="font-size:11px;max-height:120px;overflow-y:auto">${escapeHtml(displayText)}${extraInfo}</td></tr>`;
     }
     if (s.gt_text) {
-        html += `<tr><td class="key">GT 文本</td><td class="val" style="font-size:11px">${escapeHtml(s.gt_text)}</td></tr>`;
+        html += `<tr><td class="key">Ground-truth text</td><td class="val" style="font-size:11px">${escapeHtml(s.gt_text)}</td></tr>`;
     }
     if ((!s.pred_text && !s.gt_text) && s.text) {
-        html += `<tr><td class="key">文本</td><td class="val" style="font-size:11px">${escapeHtml(s.text)}</td></tr>`;
+        html += `<tr><td class="key">Text</td><td class="val" style="font-size:11px">${escapeHtml(s.text)}</td></tr>`;
     }
 
     // Indices
@@ -620,11 +620,11 @@ function updateStats() {
     let html = '<div class="stat-row">';
     html += item(s.num_pred, 'Pred', '');
     html += item(s.num_gt, 'GT', '');
-    html += item(s.matched_pairs, '已匹配', 'good');
-    html += item(s.coverage_pairs, '覆盖识别', '');
+    html += item(s.matched_pairs, 'Matched', 'good');
+    html += item(s.coverage_pairs, 'Recognition coverage', '');
     html += '</div><div class="stat-row">';
-    html += item(s.composite.toFixed(4), '综合分', s.composite > 0.3 ? 'good' : s.composite > 0.1 ? 'warn' : 'bad');
-    html += item(s.class_acc.toFixed(3), '分类准确率', s.class_acc > 0.7 ? 'good' : s.class_acc > 0.4 ? 'warn' : 'bad');
+    html += item(s.composite.toFixed(4), 'Composite', s.composite > 0.3 ? 'good' : s.composite > 0.1 ? 'warn' : 'bad');
+    html += item(s.class_acc.toFixed(3), 'Label accuracy', s.class_acc > 0.7 ? 'good' : s.class_acc > 0.4 ? 'warn' : 'bad');
     let det = s.detection || {};
     let rec = s.recognition || {};
     for (let [lbl, d] of Object.entries(det)) {
@@ -871,8 +871,8 @@ function draw() {
 
     // Status bar
     let z = Math.round(zoom * 100);
-    let selInfo = selectedBox ? ` | 已选中: ${selectedBox.type}` : '';
-    statusBar.textContent = `缩放: ${z}% | 滚轮缩放 | 拖拽平移 | 点击框选 | Esc 取消选择${selInfo}`;
+    let selInfo = selectedBox ? ` | Selected: ${selectedBox.type}` : '';
+    statusBar.textContent = `Zoom: ${z}% | Scroll to zoom | Drag to pan | Click to select | Esc to clear${selInfo}`;
 }
 
 init();
@@ -967,11 +967,12 @@ def main():
     parser = argparse.ArgumentParser(description="Generate interactive benchmark visualization")
     parser.add_argument("--debug", default=None,
                        help="Path to debug results JSON (from run_benchmark.py --debug)")
+    parser.add_argument("--result-model", help="Model name in a report containing multiple models")
     parser.add_argument("--image-dir", default="data/image",
                        help="Directory containing document images")
-    parser.add_argument("--output", default="benchmark_viz.html",
+    parser.add_argument("--output", default="runs/benchmark_viz.html",
                        help="Output HTML file path")
-    parser.add_argument("--benchmark-json", default="benchmark_results.json",
+    parser.add_argument("--benchmark-json", default="runs/benchmark_results.json",
                        help="Path to standard benchmark_results.json (used if no --debug)")
     args = parser.parse_args()
 
@@ -983,14 +984,14 @@ def main():
         if not debug_path.is_absolute():
             debug_path = script_dir / args.debug
     else:
-        debug_path = script_dir / "debug_results.json"
+        debug_path = script_dir / "runs" / "debug_results.json"
         if not debug_path.exists():
             debug_path = script_dir / args.benchmark_json
 
     if not debug_path.exists():
         print(f"Error: debug results not found at {debug_path}")
         print("Run: python run_benchmark.py --model-dir data/prediction/paddleV1.5 "
-              "--model paddle_ocr_vl --debug --output debug_results.json")
+              "--model paddle_ocr_vl --debug --output runs/debug_results.json")
         sys.exit(1)
 
     print(f"Loading debug results from {debug_path}...")
@@ -1000,6 +1001,15 @@ def main():
     if not image_dir.exists():
         print(f"Error: image directory not found: {image_dir}")
         sys.exit(1)
+
+    models = debug_results.get("models")
+    if models is not None:
+        model_name = args.result_model
+        if model_name is None and len(models) == 1:
+            model_name = next(iter(models))
+        if model_name not in models:
+            parser.error("choose --result-model from: " + ", ".join(models))
+        debug_results = models[model_name]
 
     print("Building visualization data...")
     images = build_image_data(debug_results, image_dir)
@@ -1015,11 +1025,12 @@ def main():
     html = HTML_TEMPLATE.replace("__DATA_PLACEHOLDER__", data_json)
 
     output_path = script_dir / args.output
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(html)
 
     print(f"\nVisualization saved to {output_path}")
-    print(f"Open it in your browser: file:///{output_path.as_posix()}")
+    print(f"Open it in your browser: {output_path.as_uri()}")
 
 
 if __name__ == "__main__":

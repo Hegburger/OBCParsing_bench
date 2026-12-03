@@ -206,7 +206,16 @@ def match_regions(
             "matches": [],
             "unmatched_pred": list(range(len(pred_regions))),
             "unmatched_gt": list(range(len(gt_regions))),
-            "per_label": {},
+            "per_label": {
+                label: {
+                    "matches": [],
+                    "num_pred": sum(region.label == label for region in pred_regions),
+                    "num_gt": sum(region.label == label for region in gt_regions),
+                    "precision": 0.0,
+                    "recall": 0.0,
+                }
+                for label in sorted({region.label for region in (*pred_regions, *gt_regions)})
+            },
         }
 
     n_pred = len(pred_regions)

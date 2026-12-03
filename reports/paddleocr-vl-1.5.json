@@ -1,0 +1,1055 @@
+{
+  "models": {
+    "PaddleOCR-VL-1.5": {
+      "per_image": {
+        "jietu1": {
+          "image_id": "jietu1",
+          "detection": {
+            "text": {
+              "precision": 1.0,
+              "recall": 0.7058823529411765,
+              "f1": 0.8275862068965517,
+              "num_pred": 12,
+              "num_gt": 17,
+              "num_matched": 12
+            },
+            "liding": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 1,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 12,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 3,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 0.9333333333333333,
+              "recall": 0.4666666666666667,
+              "f1": 0.6222222222222223,
+              "num_pred": 15,
+              "num_gt": 30,
+              "num_matched": 14
+            }
+          },
+          "classification": {
+            "accuracy": 0.6428571428571429,
+            "correct": 9,
+            "total": 14,
+            "confusion": {
+              "text -> oracle": 3,
+              "text -> text": 9,
+              "picture -> oracle": 2
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                1.0,
+                0.09090909090909091,
+                0.25,
+                1.0,
+                1.0,
+                0.26153846153846155,
+                0.3684210526315789,
+                0.23529411764705882,
+                0.2571428571428571,
+                0.05555555555555555,
+                0.14285714285714285,
+                0.38202247191011235,
+                0.4,
+                0.2857142857142857,
+                0.0,
+                1.0,
+                0.4444444444444444
+              ],
+              "num_pairs": 17,
+              "mean": 0.42199408707944636,
+              "num_reference_regions": 17,
+              "num_coverage": 8
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 1
+            }
+          },
+          "composite": 0.10762868723348241
+        },
+        "jietu2": {
+          "image_id": "jietu2",
+          "detection": {
+            "text": {
+              "precision": 0.8333333333333334,
+              "recall": 0.625,
+              "f1": 0.7142857142857143,
+              "num_pred": 6,
+              "num_gt": 8,
+              "num_matched": 5
+            },
+            "liding": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 1,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 2,
+              "num_gt": 2,
+              "num_matched": 2
+            },
+            "overall": {
+              "precision": 0.875,
+              "recall": 0.6363636363636364,
+              "f1": 0.7368421052631579,
+              "num_pred": 8,
+              "num_gt": 11,
+              "num_matched": 7
+            }
+          },
+          "classification": {
+            "accuracy": 1.0,
+            "correct": 7,
+            "total": 7,
+            "confusion": {
+              "text -> text": 5,
+              "picture -> picture": 2
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                0.0,
+                0.6390977443609023,
+                0.0,
+                0.0,
+                0.0,
+                0.006329113924050633,
+                0.03333333333333333,
+                0.15671641791044777
+              ],
+              "num_pairs": 8,
+              "mean": 0.10443457619109175,
+              "num_reference_regions": 8,
+              "num_coverage": 3
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 1
+            }
+          },
+          "composite": 0.4738913559522271
+        },
+        "p19": {
+          "image_id": "p19",
+          "detection": {
+            "text": {
+              "precision": 1.0,
+              "recall": 0.08,
+              "f1": 0.14814814814814814,
+              "num_pred": 2,
+              "num_gt": 25,
+              "num_matched": 2
+            },
+            "liding": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 1.0,
+              "recall": 0.08,
+              "f1": 0.14814814814814814,
+              "num_pred": 2,
+              "num_gt": 25,
+              "num_matched": 2
+            }
+          },
+          "classification": {
+            "accuracy": 1.0,
+            "correct": 2,
+            "total": 2,
+            "confusion": {
+              "text -> text": 2
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.12121212121212122,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.5,
+                0.08823529411764706,
+                0.15151515151515152,
+                0.5,
+                0.0,
+                0.0,
+                0.1,
+                0.09090909090909091,
+                0.0,
+                0.0,
+                1.0,
+                0.0625,
+                0.75
+              ],
+              "num_pairs": 25,
+              "mean": 0.17457486631016042,
+              "num_reference_regions": 25,
+              "num_coverage": 23
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 0
+            }
+          },
+          "composite": 0.6927998217468806
+        },
+        "page1": {
+          "image_id": "page1",
+          "detection": {
+            "text": {
+              "precision": 1.0,
+              "recall": 0.06060606060606061,
+              "f1": 0.1142857142857143,
+              "num_pred": 2,
+              "num_gt": 33,
+              "num_matched": 2
+            },
+            "liding": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 1.0,
+              "recall": 0.06060606060606061,
+              "f1": 0.1142857142857143,
+              "num_pred": 2,
+              "num_gt": 33,
+              "num_matched": 2
+            }
+          },
+          "classification": {
+            "accuracy": 1.0,
+            "correct": 2,
+            "total": 2,
+            "confusion": {
+              "text -> text": 2
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                0.0,
+                0.1111111111111111,
+                0.11538461538461539,
+                0.0,
+                0.10526315789473684,
+                0.0,
+                0.2,
+                0.058823529411764705,
+                0.07692307692307693,
+                0.0,
+                0.0,
+                0.3333333333333333,
+                0.10294117647058823,
+                0.75,
+                0.0,
+                0.0,
+                0.1,
+                0.2857142857142857,
+                0.15384615384615385,
+                0.2,
+                0.2,
+                0.5,
+                0.0,
+                0.25,
+                0.3333333333333333,
+                0.0,
+                0.0,
+                0.15,
+                0.0,
+                0.16666666666666666,
+                0.3333333333333333,
+                0.0
+              ],
+              "num_pairs": 32,
+              "mean": 0.14145855541946872,
+              "num_reference_regions": 32,
+              "num_coverage": 30
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 0
+            }
+          },
+          "composite": 0.6843416577832212
+        },
+        "古文字导论_165": {
+          "image_id": "古文字导论_165",
+          "detection": {
+            "text": {
+              "precision": 1.0,
+              "recall": 0.42857142857142855,
+              "f1": 0.6,
+              "num_pred": 3,
+              "num_gt": 7,
+              "num_matched": 3
+            },
+            "liding": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 5,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 1,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 0.75,
+              "recall": 0.25,
+              "f1": 0.375,
+              "num_pred": 4,
+              "num_gt": 12,
+              "num_matched": 3
+            }
+          },
+          "classification": {
+            "accuracy": 0.6666666666666666,
+            "correct": 2,
+            "total": 3,
+            "confusion": {
+              "text -> text": 2,
+              "text -> oracle": 1
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                0.021739130434782608,
+                0.0,
+                0.0,
+                0.0,
+                0.017857142857142856,
+                0.0,
+                0.016666666666666666
+              ],
+              "num_pairs": 7,
+              "mean": 0.008037562851227448,
+              "num_reference_regions": 7,
+              "num_coverage": 5
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 0
+            }
+          },
+          "composite": 0.4055414078674948
+        },
+        "小屯南地甲骨-2118": {
+          "image_id": "小屯南地甲骨-2118",
+          "detection": {
+            "text": {
+              "precision": 1.0,
+              "recall": 0.3269230769230769,
+              "f1": 0.4927536231884058,
+              "num_pred": 17,
+              "num_gt": 52,
+              "num_matched": 17
+            },
+            "liding": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 11,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 12,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 1.0,
+              "recall": 0.22666666666666666,
+              "f1": 0.3695652173913044,
+              "num_pred": 17,
+              "num_gt": 75,
+              "num_matched": 17
+            }
+          },
+          "classification": {
+            "accuracy": 0.6470588235294118,
+            "correct": 11,
+            "total": 17,
+            "confusion": {
+              "text -> text": 11,
+              "text -> liding": 3,
+              "text -> oracle": 3
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                0.0,
+                0.0,
+                0.0,
+                0.043478260869565216,
+                0.0,
+                0.02564102564102564,
+                0.0,
+                0.25,
+                0.0,
+                0.06578947368421052,
+                0.05084745762711865,
+                0.0,
+                0.0,
+                0.015384615384615385,
+                0.0,
+                0.0,
+                0.0,
+                0.017241379310344827,
+                0.06666666666666667,
+                0.0,
+                0.0,
+                0.1111111111111111,
+                0.0,
+                0.0,
+                0.125,
+                0.0,
+                0.0,
+                0.8,
+                0.16666666666666666,
+                0.25,
+                0.0,
+                0.0,
+                0.125,
+                0.0,
+                0.16666666666666666,
+                0.0,
+                0.0,
+                0.16666666666666666,
+                0.25,
+                0.25,
+                0.16666666666666666,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.3333333333333333,
+                0.2,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "num_pairs": 52,
+              "mean": 0.08934923058258958,
+              "num_reference_regions": 52,
+              "num_coverage": 41
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 11
+            }
+          },
+          "composite": 0.166329229085029
+        },
+        "山海经册.四册.元.曹善书.纸本楷书.元至正二十五年.台北故宫博物院藏.黑白版": {
+          "image_id": "山海经册.四册.元.曹善书.纸本楷书.元至正二十五年.台北故宫博物院藏.黑白版",
+          "detection": {
+            "text": {
+              "precision": 1.0,
+              "recall": 0.02702702702702703,
+              "f1": 0.052631578947368425,
+              "num_pred": 1,
+              "num_gt": 37,
+              "num_matched": 1
+            },
+            "liding": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 1,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 1.0,
+              "recall": 0.02631578947368421,
+              "f1": 0.05128205128205127,
+              "num_pred": 1,
+              "num_gt": 38,
+              "num_matched": 1
+            }
+          },
+          "classification": {
+            "accuracy": 1.0,
+            "correct": 1,
+            "total": 1,
+            "confusion": {
+              "text -> text": 1
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                1.0,
+                0.06666666666666667,
+                0.9166666666666666,
+                1.0,
+                0.9,
+                1.0,
+                0.8571428571428571,
+                0.5,
+                0.8,
+                0.9523809523809523,
+                0.9523809523809523,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.9444444444444444,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.875,
+                1.0,
+                1.0,
+                1.0,
+                0.9411764705882353,
+                1.0,
+                0.8,
+                1.0,
+                1.0,
+                0.9090909090909091,
+                1.0,
+                0.75,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "num_pairs": 37,
+              "mean": 0.923377024847613,
+              "num_reference_regions": 37,
+              "num_coverage": 36
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 1
+            }
+          },
+          "composite": 0.2514114758580703
+        },
+        "论文_1": {
+          "image_id": "论文_1",
+          "detection": {
+            "text": {
+              "precision": 0.9523809523809523,
+              "recall": 0.40816326530612246,
+              "f1": 0.5714285714285714,
+              "num_pred": 21,
+              "num_gt": 49,
+              "num_matched": 20
+            },
+            "liding": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 8,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 1,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 4,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 0.84,
+              "recall": 0.3620689655172414,
+              "f1": 0.5060240963855421,
+              "num_pred": 25,
+              "num_gt": 58,
+              "num_matched": 21
+            }
+          },
+          "classification": {
+            "accuracy": 0.9047619047619048,
+            "correct": 19,
+            "total": 21,
+            "confusion": {
+              "text -> text": 19,
+              "text -> oracle": 1,
+              "text -> liding": 1
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                0.0392156862745098,
+                0.0,
+                0.3333333333333333,
+                0.0,
+                0.0,
+                0.23076923076923078,
+                0.6666666666666666,
+                0.0,
+                0.6666666666666666,
+                0.0,
+                0.0,
+                0.625,
+                0.2,
+                0.0,
+                0.09090909090909091,
+                0.3076923076923077,
+                0.11764705882352941,
+                0.1111111111111111,
+                0.2,
+                0.0,
+                0.0,
+                0.2857142857142857,
+                0.0,
+                0.2,
+                0.0,
+                0.0,
+                0.045454545454545456,
+                0.0,
+                0.0,
+                0.07142857142857142,
+                0.0,
+                0.0,
+                0.0,
+                0.016129032258064516,
+                0.0,
+                0.3953488372093023,
+                0.6666666666666666,
+                0.2727272727272727,
+                0.0,
+                0.6666666666666666,
+                0.2777777777777778,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.2,
+                0.6666666666666666,
+                0.0,
+                0.0
+              ],
+              "num_pairs": 49,
+              "mean": 0.15007329540441358,
+              "num_reference_regions": 49,
+              "num_coverage": 30
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 8
+            }
+          },
+          "composite": 0.1537962608315823
+        },
+        "论文_2": {
+          "image_id": "论文_2",
+          "detection": {
+            "text": {
+              "precision": 0.8125,
+              "recall": 0.3939393939393939,
+              "f1": 0.5306122448979591,
+              "num_pred": 16,
+              "num_gt": 33,
+              "num_matched": 13
+            },
+            "liding": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "num_pred": 0,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "oracle": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 0,
+              "num_gt": 13,
+              "num_matched": 0
+            },
+            "picture": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "num_pred": 2,
+              "num_gt": 0,
+              "num_matched": 0
+            },
+            "overall": {
+              "precision": 0.7222222222222222,
+              "recall": 0.2826086956521739,
+              "f1": 0.40625,
+              "num_pred": 18,
+              "num_gt": 46,
+              "num_matched": 13
+            }
+          },
+          "classification": {
+            "accuracy": 0.9230769230769231,
+            "correct": 12,
+            "total": 13,
+            "confusion": {
+              "text -> text": 12,
+              "text -> oracle": 1
+            }
+          },
+          "recognition": {
+            "text": {
+              "scores": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.03571428571428571,
+                0.13333333333333333,
+                0.0,
+                0.2,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.46153846153846156,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.058823529411764705,
+                0.0,
+                0.0,
+                0.02040816326530612,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "num_pairs": 33,
+              "mean": 0.05787326585645913,
+              "num_reference_regions": 33,
+              "num_coverage": 21
+            },
+            "liding": {
+              "scores": [],
+              "num_pairs": 0,
+              "mean": 0.0,
+              "num_reference_regions": 0
+            }
+          },
+          "composite": 0.530738209369662
+        }
+      },
+      "summary": {
+        "detection": {
+          "text": {
+            "micro_precision": 0.9375,
+            "micro_recall": 0.28735632183908044,
+            "micro_f1": 0.439882697947214,
+            "num_pred": 80,
+            "num_gt": 261,
+            "num_matched": 75,
+            "mean_precision": 0.9553571428571429,
+            "mean_recall": 0.3395680672571429,
+            "mean_f1": 0.45019242245315927
+          },
+          "liding": {
+            "micro_precision": null,
+            "micro_recall": 0.0,
+            "micro_f1": 0.0,
+            "num_pred": 0,
+            "num_gt": 22,
+            "num_matched": 0,
+            "mean_precision": 0.4444444444444444,
+            "mean_recall": 0.4444444444444444,
+            "mean_f1": 0.4444444444444444
+          },
+          "oracle": {
+            "micro_precision": null,
+            "micro_recall": 0.0,
+            "micro_f1": 0.0,
+            "num_pred": 0,
+            "num_gt": 43,
+            "num_matched": 0,
+            "mean_precision": 0.4444444444444444,
+            "mean_recall": 0.4444444444444444,
+            "mean_f1": 0.4444444444444444
+          },
+          "picture": {
+            "micro_precision": 0.16666666666666666,
+            "micro_recall": 1.0,
+            "micro_f1": 0.2857142857142857,
+            "num_pred": 12,
+            "num_gt": 2,
+            "num_matched": 2,
+            "mean_precision": 0.5555555555555556,
+            "mean_recall": 0.5555555555555556,
+            "mean_f1": 0.5555555555555556
+          },
+          "overall": {
+            "micro_precision": 0.8695652173913043,
+            "micro_recall": 0.24390243902439024,
+            "micro_f1": 0.3809523809523809,
+            "num_pred": 92,
+            "num_gt": 328,
+            "num_matched": 80,
+            "mean_precision": 0.9022839506172838,
+            "mean_recall": 0.2656996089940144,
+            "mean_f1": 0.3699577283309045
+          }
+        },
+        "recognition": {
+          "text": {
+            "mean_error_rate": 0.23013027383805224,
+            "num_pages_with_scores": 9,
+            "num_scored_regions": 260,
+            "num_reference_regions": 260,
+            "coverage": 1.0
+          },
+          "liding": {
+            "mean_error_rate": null,
+            "num_pages_with_scores": 0,
+            "num_scored_regions": 0,
+            "num_reference_regions": 22,
+            "coverage": 0.0
+          }
+        },
+        "classification_accuracy": 0.8649357178768944,
+        "mean_composite": 0.38516423396973887,
+        "num_images": 9,
+        "num_evaluated": 9
+      },
+      "config": {
+        "iou_threshold": 0.5,
+        "containment_threshold": 0.7,
+        "recognition_cover_threshold": 0.5,
+        "debug": false,
+        "text_case_sensitive": false,
+        "liding_use_tree_edit": true,
+        "weight_text": 0.35,
+        "weight_liding": 0.4,
+        "weight_oracle": 0.15,
+        "weight_picture": 0.1,
+        "ids_operators": [
+          "⿰",
+          "⿱",
+          "⿲",
+          "⿳",
+          "⿴",
+          "⿵",
+          "⿶",
+          "⿷",
+          "⿸",
+          "⿹",
+          "⿺",
+          "⿻"
+        ],
+        "cost_rename_identical": 0.0,
+        "cost_rename_both_operators": 0.5,
+        "cost_rename_otherwise": 1.0,
+        "cost_delete": 1.0,
+        "cost_insert": 1.0
+      }
+    }
+  },
+  "gt_dir": "data/GT",
+  "protocol_version": "1.1",
+  "adapter": "paddle_ocr_vl",
+  "prediction_dir": "data/prediction/paddleV1.5",
+  "gt_coordinate_mode": "auto",
+  "allow_missing": false,
+  "synthetic_seed": null,
+  "config": {
+    "iou_threshold": 0.5,
+    "containment_threshold": 0.7,
+    "recognition_cover_threshold": 0.5,
+    "debug": false,
+    "text_case_sensitive": false,
+    "liding_use_tree_edit": true,
+    "weight_text": 0.35,
+    "weight_liding": 0.4,
+    "weight_oracle": 0.15,
+    "weight_picture": 0.1,
+    "ids_operators": [
+      "⿰",
+      "⿱",
+      "⿲",
+      "⿳",
+      "⿴",
+      "⿵",
+      "⿶",
+      "⿷",
+      "⿸",
+      "⿹",
+      "⿺",
+      "⿻"
+    ],
+    "cost_rename_identical": 0.0,
+    "cost_rename_both_operators": 0.5,
+    "cost_rename_otherwise": 1.0,
+    "cost_delete": 1.0,
+    "cost_insert": 1.0
+  }
+}
